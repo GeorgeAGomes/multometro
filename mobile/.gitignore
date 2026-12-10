@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+.env
+.env.local
+.env.*.local
+
+# Firebase Emulator Suite logs
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
