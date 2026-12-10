@@ -42,24 +42,24 @@ class DetailViewController: UIViewController {
         
         
         if let room = room {
-            admin = room.admin.mulltometroUser
+            admin = room.admin?.mulltometroUser
         
-            self.room?.userInRooms = room.userInRooms.filter{ $0.userType != .ADMIN}
+            let participants = room.userInRooms.filter { $0.userType != .ADMIN }
             navigationItem.title = room.name
-            tableViewData = [TableViewData(opened: true, title: "Participants", sectionData: room.userInRooms),
+            tableViewData = [TableViewData(opened: true, title: "Participants", sectionData: participants),
                              TableViewData(opened: false,title: R.string.localizable.rules(), sectionData: room.rules)]
             detailRoomFields.roomFields = room
             detailRoomFields.setupFields()
         }
         
-        if room?.admin.mulltometroUserId == AuthManager.getCurrentUserId() {
+        if let adminID = room?.adminID, adminID == AuthManager.getCurrentUserId() {
             self.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(didTapCreateQR))
         }
     }
     
     @objc func didTapCreateQR() {
-        guard let room = room, let id = room.id else { return }
-        performSegue(withIdentifier: R.segue.detailViewController.toQRView, sender: String(id))
+        guard let room = room else { return }
+        performSegue(withIdentifier: R.segue.detailViewController.toQRView, sender: room.id)
     }
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
@@ -104,7 +104,7 @@ extension DetailViewController: UITableViewDataSource {
             
             if let users = tableViewData[indexPath.section].sectionData as? [UserInRoom] {
                 let cell = Bundle.main.loadNibNamed(UserCell.identifier, owner: self, options: nil)?.first as! UserCell
-            cell.setup(with: users[indexPath.row - 1], admin: room?.admin.mulltometroUser, on: self)
+            cell.setup(with: users[indexPath.row - 1], admin: room?.admin?.mulltometroUser, on: self)
                 return cell
             }
         

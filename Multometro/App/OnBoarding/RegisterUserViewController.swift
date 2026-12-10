@@ -66,9 +66,8 @@ class RegisterUserViewController: UIViewController {
             showLoader()
             UserRequester.uploadUser(name: name) {res in
                 switch res {
-                case .success(let userRes):
+                case .success:
                     self.dismissLoader()
-                    UserRequester.saveLocally(user: userRes)
                     self.openApp()
                 case .failure(_):
                     self.dismissLoader()

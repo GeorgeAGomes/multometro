@@ -50,7 +50,7 @@ class RoomRegisterCell: UITableViewCell {
     
     func requireNameAndDue() -> (name: String, due: Int, participate: Bool) {
         let roomName = tfRoomName.text!
-        let dueDate = (dayPicker.selectedRow(inComponent: 0) + 1) % 30
+        let dueDate = dayPicker.selectedRow(inComponent: 0) % 30 + 1
         let participate = stParticipate.isOn
         
         return (roomName, dueDate, participate)

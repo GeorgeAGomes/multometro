@@ -1,53 +1,47 @@
-//
-//  UserRequester.swift
-//  Multometro
-//
-//  Created by George Gomes on 10/11/18.
-//  Copyright © 2018 CrowCode. All rights reserved.
-//
+import FirebaseAuth
+import FirebaseCore
+import FirebaseStorage
+import UIKit
 
-import Foundation
-import Rswift
+enum UserRequester {
+    static func uploadUser(name: String, completion: @escaping (Response<MultometroUser>) -> Void) {
+        guard let user = AuthManager.auth?.currentUser else {
+            return completion(.failure(BackendError.signedOut))
+        }
+        let change = user.createProfileChangeRequest()
+        change.displayName = name
+        change.commitChanges { error in
+            if let error = error { return completion(.failure(error)) }
+            completion(.success(MultometroUser(firebaseUser: user)))
+        }
+    }
 
-class UserRequester {
-    
-    class func getMyUser(completion: @escaping (Response<MultometroUser>) -> Void) {
-        // TODO: - REFACTORING FIREBAE
-    }
-    
-    class func checkUser(completion: @escaping (Bool) -> Void) {
-        // TODO: - REFACTORING FIREBAE
-        //function.httpsCallable("setupUser").call(uid) { res, err in
-    }
-    
-    class func uploadUser(image: UIImage, completion: @escaping (Response<Bool>) -> Void) {
-       // TODO: - REFACTORING FIREBAE
-    }
-    
-    class func uploadUser(name: String, completion: @escaping (Response<MultometroUser>) -> Void ) {
-        // TODO: - REFACTORING FIREBAE
-    }
-    
-    class func saveLocally(user: MultometroUser) {
-        let userToSave = user.toCDObject()
-        CDManager.saveThis(userToSave, completionHandler: { (err) in
-            guard (err == nil) else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 20 , execute: {
-                    self.saveLocally(user: user)
-                })
-                return
+    static func uploadUser(image: UIImage, completion: @escaping (Response<Bool>) -> Void) {
+        guard let user = AuthManager.auth?.currentUser else {
+            return completion(.failure(BackendError.signedOut))
+        }
+        guard let data = image.jpegData(compressionQuality: 0.7), data.count < 5 * 1024 * 1024 else {
+            return completion(.failure(BackendError.invalidPhoto))
+        }
+
+        guard FirebaseApp.app()?.options.storageBucket != nil else {
+            return completion(.failure(BackendError.photoStorageNotConfigured))
+        }
+        let photo = Storage.storage().reference().child("avatars/\(user.uid).jpg")
+        let metadata = StorageMetadata()
+        metadata.contentType = "image/jpeg"
+        photo.putData(data, metadata: metadata) { _, error in
+            if let error = error { return completion(.failure(error)) }
+            photo.downloadURL { url, error in
+                if let error = error { return completion(.failure(error)) }
+                guard let url = url else { return completion(.failure(BackendError.incompleteResponse)) }
+                let change = user.createProfileChangeRequest()
+                change.photoURL = url
+                change.commitChanges { error in
+                    if let error = error { return completion(.failure(error)) }
+                    completion(.success(true))
+                }
             }
-        })
+        }
     }
-}
-
-extension User {
-    
-//    func setData(name: String, email: String, uid: String, firstTime: Bool) {
-//        self.name = name
-//        self.email = email
-//        self.uid = uid
-//        self.firstTime = firstTime
-//    }
-    
 }

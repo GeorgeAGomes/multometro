@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validProfile(profile, uid) {
+      return profile is map
+        && profile.keys().hasOnly(['id', 'userName', 'firstTime', 'photoURL'])
+        && profile.id == uid
+        && profile.userName is string && profile.userName.size() <= 200
+        && profile.firstTime is bool
+        && (!('photoURL' in profile)
+          || (profile.photoURL is string && profile.photoURL.size() <= 2048));
+    }
+
+    match /rooms/{roomId} {
+      function validNewRoom(uid) {
+        let room = request.resource.data;
+        return roomId.matches('^[A-Za-z0-9]{20}$')
+          && room.keys().hasOnly(['id', 'name', 'rules', 'dueDate', 'createdAt',
+                                   'adminID', 'adminParticipates', 'memberIDs', 'members'])
+          && room.id == roomId && room.adminID == uid
+          && room.name is string && room.name.size() > 0 && room.name.size() <= 200
+          && room.rules is list
+          && room.dueDate is int && room.dueDate >= 1 && room.dueDate <= 31
+          && room.createdAt is timestamp && room.adminParticipates is bool
+          && room.memberIDs == [uid] && room.members.keys().hasOnly([uid])
+          && validProfile(room.members[uid], uid);
+      }
+
+      // Possession of the full room ID is the invitation. A join may only
+      // append the signed-in user and populate or refresh that user's profile.
+      function joinsWithInvite(uid) {
+        let previous = resource.data;
+        let updated = request.resource.data;
+        return updated.diff(previous).affectedKeys().hasOnly(['memberIDs', 'members'])
+          && updated.memberIDs == (uid in previous.memberIDs
+            ? previous.memberIDs : previous.memberIDs.concat([uid]))
+          && updated.members.diff(previous.members).affectedKeys().hasOnly([uid])
+          && validProfile(updated.members[uid], uid);
+      }
+
+      allow get, list: if request.auth != null && request.auth.uid in resource.data.memberIDs;
+      allow create: if request.auth != null && validNewRoom(request.auth.uid);
+      allow update: if request.auth != null && joinsWithInvite(request.auth.uid);
+    }
+  }
+}

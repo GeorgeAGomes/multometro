@@ -52,7 +52,6 @@ class LoginViewController: UIViewController {
             guard let self = self else { return }
             switch $0 {
             case .success(let user):
-                UserRequester.saveLocally(user: user)
                 if user.firstTime == false {
                     self.openApp()
                 } else {
@@ -66,17 +65,13 @@ class LoginViewController: UIViewController {
     }
     
     func openOnboarding() {
-        DispatchQueue.main.sync {
-            guard let window = UIApplication.shared.keyWindow else { return }
-            let retisterUserStoryboard: UIStoryboard = R.storyboard.registerUser()
-            let viewController = retisterUserStoryboard.instantiateViewController(withIdentifier : "RegisterUserViewController")
-            
-            UIView.transition(with: window, duration: 0.4, options: .transitionCrossDissolve, animations: {
-                window.rootViewController = viewController
-            }, completion: nil)
-        }
+        guard let window = UIApplication.shared.keyWindow,
+              let onboarding = R.storyboard.registerUser().instantiateInitialViewController() else { return }
+        UIView.transition(with: window, duration: 0.4, options: .transitionCrossDissolve, animations: {
+            window.rootViewController = onboarding
+        }, completion: nil)
     }
-    
+
     func openApp() {
     
         guard let window = UIApplication.shared.keyWindow else { return }

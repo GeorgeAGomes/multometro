@@ -10,6 +10,7 @@ import UIKit
 import CoreData
 import UserNotifications
 import IQKeyboardManager
+import FirebaseCore
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -17,21 +18,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         IQKeyboardManager.shared().isEnabled = true
-        let keychainToken = KeychainHelper(service: KeychainConfiguration.serviceName, account: KeychainConfiguration.account, accessGroup: KeychainConfiguration.accessGroup)
-        do {
-            _ = try keychainToken.deleteItem()
-        } catch  {
-            
-        }
-        
-        let launchedBefore = UserDefaults.standard.bool(forKey: R.string.strings.launchedBefore())
-        
-        if !launchedBefore  { //First time in app
-            AuthManager.eraseLogData()
-            UserDefaults.standard.set(true, forKey: R.string.strings.launchedBefore())
+        if Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist") != nil {
+            FirebaseApp.configure()
         }
 
-        if !AuthManager.isLogged() {
+        if let user = AuthManager.currentUser {
+            if user.firstTime {
+                self.window?.rootViewController = R.storyboard.registerUser()
+                    .instantiateInitialViewController()
+            }
+        } else {
             let rootController = R.storyboard.login().instantiateViewController(withIdentifier: R.string.strings.loginIdentifier())
             self.window?.rootViewController = rootController
         }

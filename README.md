@@ -6,21 +6,33 @@
     <a href="https://codebeat.co/projects/github-com-antonholab-multometro-master"><img alt="codebeat badge" src="https://codebeat.co/badges/af4cabc8-3cf6-48da-aa2a-1b718279f6d4" /></a>
 </p>
 
-# Multometro
+# Late Club
 
-Aplicação feita em swift para a versão mobile e node para o servidor web utilizando Heroku.
-É um trabalho elaborada para a conclusão da cadeira de estágio supervisionado do aluno 
-[George Gomes](https://www.linkedin.com/in/georgegomees) na QI Faculdade e Escola Técnica 
+**Quem mais atrasa paga a próxima.**
 
-O aplicativo consiste na ideia de organizar as multas e/ou penalidades de um grupo.
+O Late Club é um app para grupos de amigos acompanharem quem mais se atrasa. A ideia é que o grupo combine um prêmio de antemão, como uma Coca, e registre os atrasos de cada participante. No fim do mês, quem acumulou mais atrasos paga o combinado para a turma.
 
-Um administrador cria um grupo onde pode determinar as regras e qual a forma de pagamento 
-destas penalidades, cada usuário comum desta sala terá acesso somente as suas penalidades 
-cometidas, tendo um demonstrativo mensal sobre suas penalidades.
+## Projeto iOS
 
-O aplicativo se destina a grupos que queiram controlar atrasos, faltas, mau comportamento e etc.. na tentativa 
-de diminuir estas ocorrências.
+O app começou como Multometro, um projeto de estágio supervisionado de George Gomes na QI Faculdade e Escola Técnica. A base em Swift e UIKit já tem telas de cadastro, grupos e regras de penalidade. O ranking mensal de atrasos e o prêmio combinado fazem parte da proposta do Late Club e ainda precisam ser implementados.
 
-Swift 4 
-iOS 11+
-XCode 10+
+## Configurar o Firebase
+
+O app requer iOS 15 ou superior e usa Firebase Authentication para contas,
+Cloud Firestore para grupos e Cloud Storage para fotos opcionais de perfil.
+
+1. No Firebase Console, registre um app iOS com o bundle ID `com.crowcode.MultometroApp`.
+2. Ative **E-mail/senha** em Authentication e crie um banco **Cloud Firestore**.
+3. Publique as regras do Firestore no projeto escolhido com
+   `firebase deploy --only firestore:rules --project ID_DO_PROJETO`.
+4. Se quiser habilitar fotos de perfil, configure o bucket do Cloud Storage
+   no plano Blaze e publique `storage.rules` com
+   `firebase deploy --only storage --project ID_DO_PROJETO`.
+5. Baixe o `GoogleService-Info.plist` do app iOS. Rode `pod install` e abra
+   `Multometro.xcworkspace`. Adicione o plist ao grupo Supp no Xcode,
+   com o target **Multometro** marcado, para incluí-lo no bundle.
+   O arquivo de configuração local é ignorado pelo Git.
+
+O código do QR dá acesso ao grupo a quem o receber. Os grupos só aparecem
+na lista de quem já é membro. Contas e dados do Heroku exigem uma migração
+separada a partir de uma exportação do serviço antigo.

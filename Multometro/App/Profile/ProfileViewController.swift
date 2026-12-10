@@ -19,25 +19,13 @@ class ProfileViewController: UIViewController {
             guard let self = self else { return }
 
             switch response {
-            case .success(_):
-                CDManager.logout(completion: { response in
-                    switch response {
-                        
-                    case .success(_):
-                        guard let window = UIApplication.shared.keyWindow else { return }
-
-                        let retisterUserStoryboard: UIStoryboard = R.storyboard.login()
-                        let viewController = retisterUserStoryboard.instantiateViewController(withIdentifier : R.string.strings.loginIdentifier())
-                        
-                        UIView.transition(with: window, duration: 0.4, options: .transitionCrossDissolve, animations: {
-                            window.rootViewController = viewController
-                        }, completion: nil)
-                    case .failure(let error):
-                        self.alertSimpleMessage(message: error.localizedDescription)
-                    }
-                })
-                print("remove coreData")
-                print("Go To Login")
+            case .success:
+                guard let window = UIApplication.shared.keyWindow else { return }
+                let login = R.storyboard.login()
+                    .instantiateViewController(withIdentifier: R.string.strings.loginIdentifier())
+                UIView.transition(with: window, duration: 0.4, options: .transitionCrossDissolve, animations: {
+                    window.rootViewController = login
+                }, completion: nil)
             case .failure(let error):
                 self.alertSimpleMessage(message: error.localizedDescription)
             }

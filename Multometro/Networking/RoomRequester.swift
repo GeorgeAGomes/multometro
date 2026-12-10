@@ -1,117 +1,78 @@
-//
-//  CloudCommunication.swift
-//  Multometro
-//
-//  Created by George Gomes on 02/10/18.
-//  Copyright © 2018 CrowCode. All rights reserved.
-//
-
+import FirebaseFirestore
 import Foundation
-import Rswift
 
-class RoomRequester {
-    
-    private init() {}
-    
-    static func addRoom(with room: [String: Any], completion: @escaping (Response<Room>) -> Void) {
+enum RoomRequester {
+    static func addRoom(name: String, rules: [Rule], dueDate: Int, adminParticipates: Bool,
+                        completion: @escaping (Response<Room>) -> Void) {
+        guard let admin = AuthManager.currentUser else {
+            return completion(.failure(BackendError.signedOut))
+        }
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return completion(.failure(BackendError.invalidGroup)) }
 
-//        function.httpsCallable("addRoom").call(room) { (res, err) in
-//
-//            if let err = err {
-//                completion(.failure(err))
-//            }
-//            if let res = res {
-//                guard let value = res.data as? [String: Any] else { return }
-//                do {
-//                    let jsonData = try JSONSerialization.data(withJSONObject: value, options: [])
-//                    let room = try JSONDecoder().decode(Room.self, from: jsonData)
-//                    completion(.success(room))
-//                } catch let error {
-//                    completion(.failure(error))
-//                }
-//            }
-//        }
+        let reference = Firestore.firestore().collection("rooms").document()
+        let room = Room(id: reference.documentID, name: name, rules: rules, dueDate: dueDate,
+                        createdAt: Date(), adminID: admin.id, adminParticipates: adminParticipates,
+                        memberIDs: [admin.id], members: [admin.id: admin])
+        do {
+            try reference.setData(from: room) { error in
+                if let error = error { return completion(.failure(error)) }
+                completion(.success(room))
+            }
+        } catch {
+            completion(.failure(error))
+        }
     }
-    
-    static func getAllRooms(completion: @escaping(Response<[Room]>) -> Void) {
-        let user: User = CDManager.Object()
-        
-        CDManager.getSinlgeObject(user) { response in
-            switch response {
-                
-            case .success(let admin):
-                print(admin)
-                let param = ["id": admin.uid]
-                
-                HTTPRequester.request(route: .room, function: .getMyRooms, parameters: param, completion: { response  in
-                    switch response {
-                        
-                    case .success(let data):
-                        do {
-                            let decoder = JSONDecoder()
-                            decoder.dateDecodingStrategy = try decoder.getDecodeStrategy()
-                            
-                            let roomFromData = try decoder.decode([Room].self, from: data.getArrayOfObject(with: "rooms"))
-                            completion(.success(roomFromData))
-                        } catch {
-                            completion(.failure(error))
-                        }
-                    case .failure(let error):
+
+    static func getAllRooms(completion: @escaping (Response<[Room]>) -> Void) {
+        guard let id = AuthManager.getCurrentUserId() else {
+            return completion(.failure(BackendError.signedOut))
+        }
+        Firestore.firestore().collection("rooms").whereField("memberIDs", arrayContains: id)
+            .getDocuments { snapshot, error in
+                if let error = error { return completion(.failure(error)) }
+                guard let snapshot = snapshot else {
+                    return completion(.failure(BackendError.incompleteResponse))
+                }
+                do {
+                    let rooms = try snapshot.documents.map { try $0.data(as: Room.self) }
+                    completion(.success(rooms.sorted { $0.createdAt > $1.createdAt }))
+                } catch {
+                    completion(.failure(error))
+                }
+            }
+    }
+
+    static func enterRoom(roomId: String, completion: @escaping (Response<Room>) -> Void) {
+        guard let user = AuthManager.currentUser else {
+            return completion(.failure(BackendError.signedOut))
+        }
+        guard roomId.range(of: "^[A-Za-z0-9]{20}$", options: .regularExpression) != nil else {
+            return completion(.failure(BackendError.invalidGroup))
+        }
+
+        let reference = Firestore.firestore().collection("rooms").document(roomId)
+        do {
+            let profile = try Firestore.Encoder().encode(user)
+            reference.updateData([
+                "memberIDs": FieldValue.arrayUnion([user.id]),
+                FieldPath(["members", user.id]): profile
+            ]) { error in
+                if let error = error { return completion(.failure(error)) }
+                reference.getDocument { snapshot, error in
+                    if let error = error { return completion(.failure(error)) }
+                    guard let snapshot = snapshot else {
+                        return completion(.failure(BackendError.incompleteResponse))
+                    }
+                    do {
+                        completion(.success(try snapshot.data(as: Room.self)))
+                    } catch {
                         completion(.failure(error))
                     }
-                })
-
-                break
-            case .failure(let error):
-                fatalError(error.localizedDescription)
+                }
             }
+        } catch {
+            completion(.failure(error))
         }
-    }
-    
-    static func enterRoom(roomId: String, completion: @escaping (Response<Room>) -> Void) {
-        let user: User = CDManager.Object()
-        
-        CDManager.getSinlgeObject(user) { response in
-            switch response {
-            case .success(let admin):
-                print(admin)
-                
-                
-            case .failure(let err):
-                completion(.failure(err))
-            }
-        }
-    }
-}
-
-struct ResponseRooms: Codable {
-    var rooms: [Room]!
-}
-
-enum DateError: String, Error {
-    case invalidDate
-}
-
-extension JSONDecoder {
-    func getDecodeStrategy() throws -> JSONDecoder.DateDecodingStrategy {
-        
-      return DateDecodingStrategy.custom({ (decoder) -> Date in
-            let container = try decoder.singleValueContainer()
-            let dateStr = try container.decode(String.self)
-        
-            let formatter = DateFormatter()
-            formatter.calendar = Calendar(identifier: .iso8601)
-            formatter.locale = Locale(identifier: "en_US_POSIX")
-            formatter.timeZone = TimeZone(secondsFromGMT: 0)
-            formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSXXXXX"
-            if let date = formatter.date(from: dateStr) {
-                return date
-            }
-            formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssXXXXX"
-            if let date = formatter.date(from: dateStr) {
-                return date
-            }
-            throw DateError.invalidDate
-        })
     }
 }

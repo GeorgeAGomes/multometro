@@ -49,33 +49,19 @@ class AddNewGroupViewController: UIViewController {
     
     @IBAction func didTapCreate(_ sender: Any) {
         
-        AuthManager.selfUser { response in
-            let cell = self.registerTableView.cellForRow(at: IndexPath(item: 0, section: 0)) as! RoomRegisterCell
-            let fields = cell.requireNameAndDue()
-            
-            switch response{
-                
-            case .success(let admin):
-                let room = fields.participate ? Room(likeUserTo: admin, name: fields.name, fees: self.fees, dueDate: fields.due) :
-                                                Room(admin: admin, name: fields.name, fees: self.fees, dueDate: fields.due)
-                self.showLoader()
-                RoomRequester.addRoom(with: room.dictionary) { [weak self] response in
-                    guard let self = self else { return }
-                    
-                    switch response {
-                    case .success(let group):
-                        if let delegate = self.delegate {
-                            delegate.added(new: group)
-                            self.dismiss(animated: true, completion: nil)
-                        }
-                    case .failure(let err):
-                        self.alertSimpleWarning(title: "Error", message: err.localizedDescription, action: nil)
-                    }
-                    self.dismissLoader()
-                }
-            case .failure(let err):
-                self.dismissLoader()
-                self.alertSimpleWarning(title: "Error", message: err.localizedDescription, action: nil)
+        guard let cell = registerTableView.cellForRow(at: IndexPath(item: 0, section: 0)) as? RoomRegisterCell else { return }
+        let fields = cell.requireNameAndDue()
+        showLoader()
+        RoomRequester.addRoom(name: fields.name, rules: fees, dueDate: fields.due,
+                              adminParticipates: fields.participate) { [weak self] response in
+            guard let self = self else { return }
+            self.dismissLoader()
+            switch response {
+            case .success(let group):
+                self.delegate?.added(new: group)
+                self.dismiss(animated: true, completion: nil)
+            case .failure(let error):
+                self.alertSimpleWarning(title: "Error", message: error.localizedDescription, action: nil)
             }
         }
     }

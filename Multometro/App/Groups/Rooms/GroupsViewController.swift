@@ -35,7 +35,6 @@ class GroupsViewController: UIViewController {
         }
     }
     
-    var newAddFlag = false
     var rooms: [Room] = [Room]()
     
     override func viewDidLoad() {
@@ -100,15 +99,12 @@ class GroupsViewController: UIViewController {
 
 extension GroupsViewController: RegisterForNewGroup {
     func added(new group: Room) {
-        newAddFlag.toggle()
-        rooms.append(group)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            guard let self = self else { return }
-
-            self.tableViewRooms.beginUpdates()
-            self.tableViewRooms.insertRows(at: [IndexPath(item: 0, section: 0)], with: .automatic)
-            self.tableViewRooms.endUpdates()
+        if let index = rooms.firstIndex(where: { $0.id == group.id }) {
+            rooms[index] = group
+        } else {
+            rooms.insert(group, at: 0)
         }
+        tableViewRooms.reloadData()
     }
 }
 
@@ -120,7 +116,7 @@ extension GroupsViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         
         let cell = tableView.dequeueReusableCell(withIdentifier: "groupCell", for: indexPath) as! GroupCell
-        let groupToSend = rooms[(rooms.count - 1) - indexPath.row]
+        let groupToSend = rooms[indexPath.row]
         cell.setUpRoom(group: groupToSend)
         return cell
     }
@@ -129,7 +125,7 @@ extension GroupsViewController: UITableViewDataSource {
 extension GroupsViewController: UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-         performSegue(withIdentifier: R.segue.groupsViewController.toRoomDetail, sender: rooms[(rooms.count - 1) - indexPath.row])
+         performSegue(withIdentifier: R.segue.groupsViewController.toRoomDetail, sender: rooms[indexPath.row])
     }
     
 }

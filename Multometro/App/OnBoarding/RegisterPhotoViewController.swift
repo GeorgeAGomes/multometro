@@ -111,11 +111,12 @@ class RegisterPhotoViewController: UIViewController {
             showLoader()
             UserRequester.uploadUser(image: image) { [weak self] res in
                 guard let self = self else { return }
+                self.dismissLoader()
                 switch res {
                 case .success(_):
                     self.performSegue(withIdentifier: "toRegisterName", sender: nil)
-                case .failure(_):
-                    self.alertSimpleMessage(message: "TODO")
+                case .failure(let error):
+                    self.alertSimpleMessage(message: error.localizedDescription)
                 }
             }
         }
