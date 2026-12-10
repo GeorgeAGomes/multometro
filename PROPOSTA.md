@@ -163,7 +163,7 @@ Para Semanas e Meses existirem mesmo quando o combinado é mensal, toda semana (
 
 Convites:
 
-- **Código curto** (ex.: `ACAD-4821`), **link** que abre o app e **QR de convite**, todos do mesmo convite. O administrador pode gerar um novo, que invalida o anterior.
+- **Código curto** (ex.: `ACAD-7K4P9M`), **link** que abre o app e **QR de convite**, todos do mesmo convite. O administrador pode gerar um novo, que invalida o anterior.
 - O ID interno do grupo nunca funciona como convite.
 - Quem entra no meio de um período participa a partir do dia em que entrou. A contagem não é proporcional.
 

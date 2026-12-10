@@ -22,6 +22,7 @@ Rosa é a cor principal, o mesmo tom do Speed Lens (`#ff5fa2`). Por enquanto só
 | `pinkDeep` | `#b3135f` | Rosa para texto e ícones sobre fundo claro: links, item selecionado. |
 | `pinkSoft` | `#ffe4ef` | Fundo de destaque: avatar sem foto, resumo do desafio, chip rosa. |
 | `plum` | `#2a1420` | Superfície escura da marca: herói, faixa do combinado, resultado, segmento selecionado. |
+| `scanner` | `#140a10` | Fundo da câmera de convite. |
 | `onPlumMuted` | `#f3e3ea` | Texto de apoio sobre `plum`. |
 | `bg` | `#faf6f7` | Fundo das telas. |
 | `surface` | `#ffffff` | Cartões, linhas de lista, sheets. |
@@ -47,6 +48,9 @@ Componentes usam tokens semânticos, nunca a paleta base nem hex direto.
 | `bg.brand` | plum | HeroCard, StakesBanner, ResultHero, segmento selecionado. |
 | `bg.accent` | pink | Button primary. |
 | `bg.highlight` | pinkSoft | Resumo, avatar, chip rosa. |
+| `bg.scrim` | plum translúcido | Fundo atrás de uma sheet. |
+| `bg.scanner` | scanner | Cabeçalho e fundo da câmera de convite. |
+| `text.onScanner` | surface | Texto e ícones na câmera de convite. |
 | `text.primary` | ink | |
 | `text.secondary` | muted | |
 | `text.onBrand` | pink | Título sobre plum. |
@@ -98,10 +102,12 @@ Fonte do sistema (SF Pro no iOS, Roboto no Android). Peso forte e espaçamento n
 | `title2` | 24 / 28 | 800 | -0,9 | Marca, título de desafio. |
 | `title3` | 19 / 24 | 800 | -0,3 | Título de cartão e de EmptyState. |
 | `headline` | 16 / 22 | 700 | 0 | Nome em lista, rótulo de botão (800). |
+| `button` | 16 / 22 | 800 | 0 | Rótulos de botão. |
 | `body` | 16 / 22 | 400 | 0 | Texto de campo e de parágrafo. |
 | `callout` | 15 / 21 | 400 | 0 | Texto de apoio em cartões. |
 | `label` | 14 / 20 | 700 | 0 | Rótulo de campo, cabeçalho de seção. |
 | `footnote` | 13 / 18 | 400 | 0 | Papel do membro, data, metadado. |
+| `inviteCode` | 30 / 36 | 800 | 2 | Código de convite em fonte monoespaçada. |
 | `count` | 28 / 32 | 800 | -0,8 | Número de ocorrências no ranking. Usar `fontVariant: ['tabular-nums']`. |
 
 Regras:
@@ -154,29 +160,30 @@ floating: { shadowColor: '#202720', shadowOpacity: 0.08, shadowRadius: 16, shado
 
 ## Movimento
 
-- Duração padrão 200 ms, `easeOut`. Sheets usam a animação nativa.
+- Duração padrão de 200 ms. Em sheets, só o painel se desloca. O fundo fica fixo e muda de opacidade em 160 ms.
 - Registro confirmado: o botão vira o estado concluído com um check e vibração leve (`Haptics.notificationAsync(Success)`).
 - Respeitar "reduzir movimento" do sistema: sem animações de escala ou deslocamento, só troca de opacidade.
 
 ## Componentes
 
-Cada componente fica em `mobile/src/components/NomeDoComponente.tsx`, recebe só props com tipos e usa só tokens. Os marcados com ✓ já aparecem no protótipo atual (`mobile/App.tsx`) e servem de ponto de partida.
+Cada componente fica em `mobile/src/components/NomeDoComponente.tsx`, recebe só props com tipos e usa só tokens. Os componentes base implementados podem ser conferidos em `/_catalogo`, acessível pela tela inicial durante o desenvolvimento.
 
 ### Ações
 
 | Componente | Variações | Regras |
 | --- | --- | --- |
-| **Button** ✓ | `primary` (pink, texto ink), `secondary` (surface com borda line, texto pinkDeep), `danger` (redSoft, texto red), `link` (sem fundo, texto pinkDeep) | Altura mínima 48. Raio `sm`. Rótulo `headline` 800. Estado `loading` troca o rótulo por spinner e mantém a largura. Pressionado: opacidade 0,75. Um único `primary` por tela. |
+| **Button** | `primary` (pink, texto ink), `secondary` (surface com borda line, texto pinkDeep), `danger` (redSoft, texto red), `link` (sem fundo, texto pinkDeep) | Altura mínima 48. Raio `sm`. Rótulo `button`. Aceita ícone opcional à esquerda. Estado `loading` troca o rótulo por spinner e mantém a largura. Pressionado: opacidade 0,75. Um único `primary` por tela. |
 | **RecordButton** | `ready`, `done`, `disabled`, `qr` | Button primary de 56 dentro do TodayCard, no topo da Visão geral. O rótulo vem do desafio ("Fazer check-in", "Registrar um atraso", "Bater ponto", "Escanear QR"). Em `done` mostra o horário registrado. |
-| **IconButton** | — | Área de toque 44×44, ícone 20. |
+| **IconButton** | `default`, `onScanner` | Área de toque 44×44, ícone 20. |
 
 ### Entrada
 
 | Componente | Regras |
 | --- | --- |
-| **TextField** ✓ | Rótulo `label` acima, campo `bg.field`, borda `line`, raio `sm`, altura 48, texto `body`. Erro: borda e mensagem `red` abaixo. Sempre com `accessibilityLabel`. |
-| **PasswordField** ✓ | TextField com botão de mostrar/ocultar. Trocar o olho desenhado com Views por um ícone. |
-| **SegmentedControl** ✓ | Trilho `sunken`, raio `md`, segmento selecionado `plum` com texto `pink`. Altura 44. `accessibilityRole="tab"`. |
+| **TextField** | Rótulo `label` acima, campo `bg.field`, borda `line`, raio `sm`, altura 48, texto `body`. Erro: borda e mensagem `red` abaixo. Sempre com `accessibilityLabel`. |
+| **PasswordField** | TextField com botão de mostrar/ocultar. Trocar o olho desenhado com Views por um ícone. |
+| **SegmentedControl** | Trilho `sunken`, raio `md`, segmento selecionado `plum` com texto `pink`. Altura 44. `accessibilityRole="tab"`. |
+| **InviteQrScanner** | Câmera traseira com moldura rosa, leitura de links de convite, explicação de permissão e opção de tentar novamente. O campo de código fica no painel inferior da tela. |
 | **Switch** | Switch nativo com `trackColor` pinkDeep. |
 | **DayChips** | Sete chips (S T Q Q S S D) de 40×40, selecionado plum com texto pink. |
 | **TimePicker** | Seletor nativo de horário. |
@@ -185,32 +192,38 @@ Cada componente fica em `mobile/src/components/NomeDoComponente.tsx`, recebe só
 
 | Componente | Regras |
 | --- | --- |
-| **Card** ✓ | `surface`, borda `line`, raio `lg`, padding `md`. |
-| **HeroCard** ✓ | `plum`, raio `lg`, padding `xl`, título `display` pink, texto `callout` onPlumMuted. Boas-vindas, check-in confirmado e resultado. |
-| **ListRow** ✓ (GroupRow) | `surface`, borda `line`, raio `md`, padding `sm`, altura mínima 64. Esquerda: Avatar ou ícone. Meio: título `headline` e subtítulo `footnote`. Direita: valor ou seta. |
-| **Avatar** ✓ (inicial do grupo) | Quadrado raio `sm` para grupos, círculo para pessoas. 42 em listas, 28 em pilhas. Fundo pinkSoft e inicial pinkDeep quando não há foto. |
+| **Card** | `surface`, borda `line`, raio `lg`, padding `md`. |
+| **BrandMark** | Troféu Ionicons num quadrado rosa de 36 e nome do app em `title2`. |
+| **HeroCard** | `plum`, raio `lg`, padding `xl`, título `display` pink, texto `callout` onPlumMuted. Boas-vindas, check-in confirmado e resultado. |
+| **ListRow** | `surface`, borda `line`, raio `md`, padding `sm`, altura mínima 64. Esquerda: Avatar ou ícone. Meio: título `headline` e subtítulo `footnote`. Direita: valor ou seta. |
+| **Avatar** | Quadrado raio `sm` para grupos, círculo para pessoas. 42 em listas, 28 em pilhas. Fundo pinkSoft e inicial pinkDeep quando não há foto. |
 | **SectionHeader** | Texto `label` em `muted`, margem superior `lg`. |
-| **EmptyState** ✓ | Card com título `title3`, texto `callout` muted e até dois botões. |
+| **EmptyState** | Card com título `title3`, texto `callout` muted, ícone opcional e até dois botões. |
 | **StatusChip** | Pill com texto `footnote` 700 e cores `status.*`. Textos fixos: No horário, Atrasado, Sem registro, Folga, Validado por {nome}, Contestado, Removido, Anulado. |
 | **StakesBanner** | Faixa `plum` raio `md` com ícone e o combinado em `pink` ("Perdedor paga uma Coca"). |
 | **RankingRow** | Posição, Avatar, nome, contagem `count`, sem registro em `footnote`. A linha de quem está em destaque (vencedor ou perdedor) tem fundo `pinkSoft` (vencedor) ou `redSoft` (perdedor). A linha da própria pessoa mostra "(você)". |
 | **HistoryRow** | Variação da RankingRow para Semanas e Meses: posição, Avatar, nome e dois StatusChips, "N venceu" (`status.brand`) e "N pagou" (`status.negative`). |
 | **EntryRow** | Data, horário tabular, StatusChip, nota, validador e "marcado por {nome}" quando outra pessoa registrou. |
-| **PresetCard** | Card grande selecionável com ícone, nome do preset, uma frase de como funciona e o combinado de exemplo. Selecionado: borda pinkDeep de 2. |
+| **PresetCard** | Linha selecionável com ícone, nome do preset e uma frase de como funciona. Seleção com borda de 2 e indicação para leitores de tela. O combinado aparece no passo seguinte. |
+| **ChallengeSummary** | Cartão rosa claro com o resumo do desafio e do combinado, na segunda etapa de Novo grupo. |
+| **GroupWizardHeader** | Cabeçalho do Novo grupo com Cancelar ou Voltar, indicador do passo e barra de progresso. |
 | **MemberPicker** | Lista de membros com Avatar para escolher "De quem é?". "Eu" vem primeiro. |
 | **TodayCard** | Card do topo da Visão geral: estado de hoje ("Ainda sem check-in", "Ninguém atrasou") em StatusChip e o botão de registro do desafio do grupo, com 56 de altura. |
 | **StatCard** | Card pequeno, em grade de 2: rótulo `footnote`, número 28/800 e complemento `footnote`. Ex.: "Sua posição 2º · 9 check-ins". |
 | **TimelineItem** | Avatar 36, frase em `callout` com nomes em negrito, metadado `footnote` (horário · nota), StatusChip opcional. Itens separados por divisória `line` dentro de um Card por dia. |
 | **GroupSwitcher** | Cabeçalho do início: avatar quadrado rosa do grupo, nome em 20/800, subtítulo com membros e o preset, e chevron. Abre a sheet Trocar de grupo. À direita, botão Convidar e avatar do perfil. |
+| **BottomSheet** | Modal inferior com fundo fixo e painel animados separadamente. Respeita Reduzir Movimento e aguarda o fechamento para abrir outra tela. |
+| **BottomSheetHeader** | Cabeçalho com alça, título central e botão de fechar. |
+| **GroupSwitcherSheet** | Sheet Seus grupos, com avatar, identificação do desafio e marca no grupo atual. As ações de criar e entrar ficam no rodapé. |
 | **ResultHero** | Como HeroCard, com Avatar grande e o combinado como título. |
-| **QRCard** | Variações `checkin` (moldura pink, nome do grupo, contador de validade) e `invite` (moldura neutra, nome do grupo, código embaixo). QR sempre sobre branco puro. |
+| **QRCard** | Variações `checkin` (moldura pink, nome do grupo, contador de validade) e `invite` (moldura neutra, nome do grupo, código embaixo). QR sempre sobre branco puro, com uma margem branca de quatro módulos. |
 
 ### Feedback
 
 | Componente | Regras |
 | --- | --- |
-| **InlineError** ✓ | Texto `red`, `accessibilityRole="alert"`. |
-| **Spinner** ✓ | `ActivityIndicator` cor pinkDeep. Listas usam esqueleto em vez de spinner. |
+| **InlineError** | Texto `red`, `accessibilityRole="alert"`. |
+| **Spinner** | `ActivityIndicator` cor pinkDeep. Listas usam esqueleto em vez de spinner. |
 | **Skeleton** | Blocos `sunken` com os mesmos tamanhos do conteúdo. |
 | **Toast** | Mensagem curta no topo, some em 3 s. Para "Registro removido · Desfazer". |
 | **ConfirmDialog** | Alerta nativo (`Alert.alert`) para ações destrutivas. |

@@ -1,46 +1,93 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function validProfile(profile, uid) {
-      return profile is map
-        && profile.keys().hasOnly(['id', 'userName', 'firstTime', 'photoURL'])
-        && profile.id == uid
-        && profile.userName is string && profile.userName.size() <= 200
-        && profile.firstTime is bool
-        && (!('photoURL' in profile)
-          || (profile.photoURL is string && profile.photoURL.size() <= 2048));
-    }
-
-    match /rooms/{roomId} {
-      function validNewRoom(uid) {
-        let room = request.resource.data;
-        return roomId.matches('^[A-Za-z0-9]{20}$')
-          && room.keys().hasOnly(['id', 'name', 'rules', 'dueDate', 'createdAt',
-                                   'adminID', 'adminParticipates', 'memberIDs', 'members'])
-          && room.id == roomId && room.adminID == uid
-          && room.name is string && room.name.size() > 0 && room.name.size() <= 200
-          && room.rules is list
-          && room.dueDate is int && room.dueDate >= 1 && room.dueDate <= 31
-          && room.createdAt is timestamp && room.adminParticipates is bool
-          && room.memberIDs == [uid] && room.members.keys().hasOnly([uid])
-          && validProfile(room.members[uid], uid);
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
       }
 
-      // Possession of the full room ID is the invitation. A join may only
-      // append the signed-in user and populate or refresh that user's profile.
-      function joinsWithInvite(uid) {
-        let previous = resource.data;
-        let updated = request.resource.data;
-        return updated.diff(previous).affectedKeys().hasOnly(['memberIDs', 'members'])
-          && updated.memberIDs == (uid in previous.memberIDs
-            ? previous.memberIDs : previous.memberIDs.concat([uid]))
-          && updated.members.diff(previous.members).affectedKeys().hasOnly([uid])
-          && validProfile(updated.members[uid], uid);
+      function hasValidProfileFields() {
+        let data = request.resource.data;
+        let fields = ['displayName', 'photoURL', 'lastGroupId', 'createdAt'];
+        return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+          && (data.displayName == null || (data.displayName is string && data.displayName.size() <= 80))
+          && (data.photoURL == null || (data.photoURL is string && data.photoURL.size() <= 2048))
+          && (data.lastGroupId == null || (data.lastGroupId is string && data.lastGroupId.size() > 0 && data.lastGroupId.size() <= 128));
+      }
+
+      allow get: if isOwner();
+      allow create: if isOwner() && hasValidProfileFields() && request.resource.data.createdAt == request.time;
+      allow update: if isOwner() && hasValidProfileFields() && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    match /inviteCodes/{code} {
+      allow read, write: if false;
+    }
+
+    match /groups/{groupId} {
+      function exactKeys(data, keys) {
+        return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+      }
+
+      function nonEmptyString(value, maxLength) {
+        return value is string && value.size() > 0 && value.size() <= maxLength;
+      }
+
+      function validTime(value) {
+        return value is string && value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+      }
+
+      function validMember(member) {
+        return member is map && exactKeys(member, ['userName', 'photoURL', 'joinedAt'])
+          && nonEmptyString(member.userName, 80)
+          && (member.photoURL == null || (member.photoURL is string && member.photoURL.size() <= 2048))
+          && member.joinedAt == request.time;
+      }
+
+      function validChallenge(challenge) {
+        return challenge is map && exactKeys(challenge, [
+            'preset', 'stakes', 'winnerRule', 'highlight', 'periodKind', 'timezone', 'countedWeekdays',
+            'dailyLimit', 'entryMode', 'expectedTime', 'toleranceMinutes', 'timeWindowBefore',
+            'noRecordPolicy', 'whoCanRecord', 'whoCanDelete', 'requiresQR'
+          ])
+          && challenge.preset in ['gym', 'reading', 'early_bird', 'late', 'qr_checkin',
+                                  'phone_down', 'no_delivery', 'swear_jar', 'custom']
+          && challenge.stakes is string && challenge.stakes.size() <= 120
+          && challenge.winnerRule in ['most', 'fewest']
+          && challenge.highlight in ['winner', 'loser']
+          && challenge.periodKind in ['week', 'month']
+          && nonEmptyString(challenge.timezone, 128)
+          && challenge.countedWeekdays is list && challenge.countedWeekdays.size() > 0
+          && challenge.countedWeekdays.hasOnly([0, 1, 2, 3, 4, 5, 6])
+          && challenge.countedWeekdays.toSet().size() == challenge.countedWeekdays.size()
+          && challenge.dailyLimit is int && challenge.dailyLimit > 0
+          && challenge.entryMode in ['declare', 'clock_in']
+          && validTime(challenge.expectedTime)
+          && challenge.toleranceMinutes is int && challenge.toleranceMinutes >= 0
+          && (challenge.timeWindowBefore == null || validTime(challenge.timeWindowBefore))
+          && challenge.noRecordPolicy in ['ignore', 'count', 'separate']
+          && challenge.whoCanRecord in ['self', 'anyone']
+          && challenge.whoCanDelete in ['author_admin', 'admin']
+          && challenge.requiresQR is bool
+          && (!challenge.requiresQR || challenge.whoCanRecord == 'self');
+      }
+
+      function validNewGroup(uid) {
+        let group = request.resource.data;
+        return exactKeys(group, [
+            'name', 'adminID', 'memberIDs', 'members', 'createdAt',
+            'inviteCode', 'status', 'currentPeriodId', 'challenge'
+          ])
+          && nonEmptyString(group.name, 80)
+          && group.adminID == uid && group.memberIDs == [uid]
+          && group.members is map && exactKeys(group.members, [uid]) && validMember(group.members[uid])
+          && group.createdAt == request.time && group.status == 'active'
+          && group.inviteCode == null && group.currentPeriodId == null
+          && validChallenge(group.challenge);
       }
 
       allow get, list: if request.auth != null && request.auth.uid in resource.data.memberIDs;
-      allow create: if request.auth != null && validNewRoom(request.auth.uid);
-      allow update: if request.auth != null && joinsWithInvite(request.auth.uid);
+      allow create: if request.auth != null && validNewGroup(request.auth.uid);
     }
   }
 }

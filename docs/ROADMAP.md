@@ -41,49 +41,67 @@ Hoje há um protótipo em `mobile/` (Expo + TypeScript, tudo em `App.tsx`) feito
 
 - [ ] **0.1 Expo Router e estrutura de pastas.** No mesmo projeto Expo, criar `mobile/app/` com `(auth)` e `(app)` e a estrutura de `src/` do design system. O `App.tsx` antigo sai depois de copiar a lógica de login para um arquivo de referência (`src/features/auth/legacy-auth.ts`), que a tarefa 1.2 usa e apaga.
   Pronto quando: o app abre numa tela vazia de boas-vindas pelo Expo Router.
+  Implementada. TypeScript e bundles de iOS e Android validados. A abertura foi confirmada no simulador iOS. Falta abrir em um dispositivo ou emulador Android.
 - [ ] **0.2 Tema.** `ThemeProvider` e `useTheme()` lendo `src/theme/tokens.ts`. Fonte do sistema e tipografia do design system.
   Pronto quando: uma tela de teste usa só `theme` e nenhum hex.
+  Implementada. A tela inicial usa os tokens pelo hook `useTheme()`. TypeScript, bundles de iOS e Android e abertura no simulador iOS validados. Falta conferir a abertura no Android.
 - [ ] **0.3 Componentes base.** Button (primary, secondary, danger, link), TextField, PasswordField, Card, SegmentedControl, StatusChip, Avatar, EmptyState, InlineError, Skeleton, IconButton.
   Pronto quando: uma tela interna `/_catalogo` (só em desenvolvimento) mostra todos os componentes e estados, inclusive com fonte no tamanho máximo, e bate com `screens/00-design-system.png`.
-- [ ] **0.4 Firebase e emulador.** Mover `firebase.ts` para `src/lib/firebase.ts` (mesmas variáveis do `.env`), Emulator Suite configurado (Auth, Firestore, Functions) e script `pnpm emulators`. Pasta `functions/` com TypeScript.
+  Implementada. O catálogo reúne os 11 componentes, as cores e as amostras de tipografia. TypeScript e bundles de iOS e Android validados. Falta a conferência visual dos estados e da fonte no tamanho máximo.
+- [x] **0.4 Firebase e emulador.** Mover `firebase.ts` para `src/lib/firebase.ts` (mesmas variáveis do `.env`), Emulator Suite configurado (Auth, Firestore, Functions) e script `pnpm emulators`. Pasta `functions/` com TypeScript.
   Pronto quando: o app em desenvolvimento conversa com o emulador e uma função de teste responde.
-- [ ] **0.5 CI.** GitHub Actions rodando typecheck e testes das regras do Firestore a cada PR.
-  Pronto quando: um PR mostra o check verde.
+  Validada por código: o teste do terminal usa o mesmo conector do app, cadastra uma conta local, consulta o Firestore e confirma a função autenticada. TypeScript e bundles de desenvolvimento para iOS e Android também passaram.
+- [ ] **0.5 CI.** GitHub Actions rodando typecheck e testes das regras do Firestore após pushes na branch principal (`master`).
+  Pronto quando: um push na branch principal mostra o check verde.
+  Implementada. TypeScript e seis testes de regras passaram localmente no emulador. Falta a primeira execução no GitHub Actions após chegar à `master`.
 
 ## Fase 1. Conta
 
 - [ ] **1.1 Boas-vindas** (tela 01). HeroCard, três exemplos e os dois botões.
   Pronto quando: os botões levam a Entrar com o modo certo selecionado.
-- [ ] **1.2 Entrar e criar conta** (tela 02). Reaproveita as chamadas do Firebase Auth, a validação e as mensagens do protótipo, com a tela nova. Acrescenta "Esqueci minha senha". Apaga `legacy-auth.ts`.
+  Implementada. Os botões enviam o modo correspondente à rota Entrar. TypeScript e bundles iOS e Android validados. Falta conferir a navegação nos dois dispositivos.
+- [x] **1.2 Entrar e criar conta** (tela 02). Reaproveita as chamadas do Firebase Auth, a validação e as mensagens do protótipo, com a tela nova. Acrescenta "Esqueci minha senha". Apaga `legacy-auth.ts`.
   Pronto quando: dá para criar conta, sair, entrar de novo e recuperar a senha por e-mail.
-- [ ] **1.3 Documento do usuário.** Criar `users/{uid}` no primeiro login, com regras.
+  Validada por código: cadastro, sessão, saída, login, geração do link e troca de senha passaram no Firebase Auth Emulator. TypeScript e bundles de iOS e Android também passaram.
+- [x] **1.3 Documento do usuário.** Criar `users/{uid}` no primeiro login, com regras.
   Pronto quando: o teste de regras garante que cada um só lê e escreve o próprio documento.
+  Validada por código no emulador. Criação simultânea mantém um único perfil, logins seguintes preservam os dados e as regras bloqueiam acesso de outras contas. TypeScript e bundles iOS e Android passaram.
 
 ## Fase 2. Grupos
 
-- [ ] **2.1 Presets em código.** `src/features/groups/presets.ts` com os 9 presets da proposta (ícone, textos e valores de `challenge`). Testes unitários.
+- [x] **2.1 Presets em código.** `src/features/groups/presets.ts` com os 9 presets da proposta (ícone, textos e valores de `challenge`). Testes unitários.
   Pronto quando: cada preset gera um `challenge` válido para o tipo TypeScript.
-- [ ] **2.2 Modelo e regras de `groups`.** Tipos, conversores e regras do Firestore para criar e ler grupos (só membros leem). Remove as regras antigas de `rooms`.
+  Validada com TypeScript e cinco testes unitários. O limite inicial segue o padrão de um registro por dia. Celular na mesa começa com todos os dias habilitados até o grupo poder ajustá-los.
+- [x] **2.2 Modelo e regras de `groups`.** Tipos, conversores e regras do Firestore para criar e ler grupos (só membros leem). Remove as regras antigas de `rooms`.
   Pronto quando: os testes de regras cobrem membro, não membro e administrador.
+  Validada por código no emulador. Os nove presets podem ser usados para criar grupos. A leitura é restrita a membros, e conhecer o ID interno não permite entrar. As regras novas ainda precisam ser publicadas em produção.
 - [ ] **2.3 Novo grupo, passo 1** (tela 04). Lista de PresetCards em seções, com rolagem.
   Pronto quando: escolher um preset avança com ele selecionado.
+  Implementada. Os nove presets aparecem em seções, e Continuar abre o passo 2 com a escolha. TypeScript, testes dos presets e bundles iOS e Android passaram. Falta conferir os dois passos juntos nos dispositivos.
 - [ ] **2.4 Novo grupo, passo 2** (tela 05). Nome do grupo, seu nome, combinado, Semana | Mês e resumo em uma frase. "Ajustar" pode ficar desabilitado por enquanto.
   Pronto quando: "Criar grupo" grava o grupo com o `challenge` do preset e abre o Convidar.
+  Implementada. A gravação do preset, período e combinado foi validada no emulador. Após salvar, o app abre a confirmação Convidar. A geração de códigos fica para a fase 3. Falta conferir o fluxo nos dispositivos.
 - [ ] **2.5 Início sem grupo** (tela 03).
   Pronto quando: uma conta nova cai nessa tela e consegue criar um grupo.
+  Implementada. O emulador confirmou que a conta sem grupos recebe o primeiro grupo na lista em tempo real após criá-lo. TypeScript e bundles iOS e Android passaram. Falta conferir o fluxo visual nos dispositivos.
 - [ ] **2.6 Grupo atual e troca de grupo** (tela 11). Guardar `lastGroupId`, abrir direto no grupo atual, GroupSwitcher no cabeçalho e sheet com a lista.
   Pronto quando: com dois grupos, trocar na sheet muda o início e o app reabre no último escolhido.
+  Implementada. O teste no Firestore abriu uma nova sessão após trocar entre dois grupos e recuperou a última escolha. TypeScript e bundles de iOS e Android passaram. Falta conferir a troca na interface dos dispositivos.
 
 ## Fase 3. Convites
 
-- [ ] **3.1 Código de convite.** Cloud Function cria `inviteCodes/{code}` ao criar o grupo e gera um novo sob demanda, invalidando o anterior.
+- [x] **3.1 Código de convite.** Cloud Function cria `inviteCodes/{code}` ao criar o grupo e gera um novo sob demanda, invalidando o anterior.
   Pronto quando: o código antigo deixa de funcionar depois de "Gerar novo código".
-- [ ] **3.2 Entrar por código.** Cloud Function `joinGroup(code, userName)` adiciona o membro. Modal Entrar num grupo com o campo de código (tela 07).
+  Validada no emulador. A criação do grupo gera o primeiro código. Só o administrador pode renovar, e chamadas concorrentes com o mesmo código anterior mantêm uma única renovação. O código anterior fica revogado. Falta publicar as Functions em produção e conectar a ação à tela na etapa 3.3.
+- [x] **3.2 Entrar por código.** Cloud Function `joinGroup(code, userName)` adiciona o membro. Modal Entrar num grupo com o campo de código (tela 07).
   Pronto quando: uma segunda conta entra pelo código e as duas veem o mesmo grupo.
-- [ ] **3.3 Convidar** (tela 06). Sheet com QR do convite, código, Compartilhar link e Copiar.
+  Validada por código no emulador com duas contas. O convite vigente abre a prévia do grupo, o código revogado é recusado e tentativas simultâneas não duplicam o membro. TypeScript e bundles iOS e Android passaram. A leitura de QR fica para a etapa 3.4.
+- [x] **3.3 Convidar** (tela 06). Sheet com QR do convite, código, Compartilhar link e Copiar.
   Pronto quando: o link compartilhado abre o app em Entrar no grupo com o código preenchido (deep link `challengeclub://convite/CODIGO`).
-- [ ] **3.4 Entrar pelo QR de convite.** Câmera em Entrar num grupo, com pedido de permissão explicado e caminho para quem negar.
+  Validada por código. O QR decodifica para o mesmo link compartilhado. O Expo Router extrai o código em iOS e Android, e a pilha preserva o convite após o login. TypeScript e bundles das duas plataformas passaram.
+- [x] **3.4 Entrar pelo QR de convite.** Câmera em Entrar num grupo, com pedido de permissão explicado e caminho para quem negar.
   Pronto quando: escanear o QR da sheet Convidar em outro aparelho entra no grupo.
+  Implementada e validada por código. O QR gerado em Convidar decodifica para um código aceito pela tela. A prévia e a entrada com uma segunda conta passaram no Firebase Emulator, assim como TypeScript e os bundles de iOS e Android. A captura pela câmera em aparelho físico segue sem validação.
 
 ## Fase 4. Registrar e acompanhar
 

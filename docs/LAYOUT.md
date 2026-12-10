@@ -67,14 +67,18 @@ Rotas sugeridas em `mobile/app/`:
 ```
 app/
   _layout.tsx
-  (auth)/index.tsx            boas-vindas + entrar/criar conta
+  (auth)/index.tsx            boas-vindas
+  (auth)/entrar.tsx           entrar ou criar conta
   (app)/_layout.tsx           guarda o grupo atual
-  (app)/index.tsx             início: sem grupo ou grupo atual (Visão geral | Ranking)
-  (app)/novo-grupo.tsx        2 passos
+  (app)/inicio.tsx           início: sem grupo ou grupo atual (Visão geral | Ranking)
+  (app)/novo-grupo.tsx        passo 1: desafio
+  (app)/novo-grupo/nome.tsx   passo 2: nome e combinado
   (app)/grupos/[groupId]/configuracoes.tsx
   (app)/grupos/[groupId]/historico/[uid].tsx
   (app)/grupos/[groupId]/resultado/[periodId].tsx
   (app)/grupos/[groupId]/escanear.tsx
+  (app)/convidar/[groupId].tsx  QR, código e compartilhamento
+  (app)/entrar-no-grupo.tsx  código de convite
   (app)/perfil.tsx
   convite/[code].tsx
 ```
@@ -104,7 +108,7 @@ Boas-vindas: marca, HeroCard ameixa com "Cada turma tem seu combinado." em rosa,
 └──────────────────────────────┘
 ```
 
-Acrescentar: "Esqueci minha senha" como link abaixo do botão, no modo Entrar.
+No modo Entrar, **Esqueci minha senha** fica abaixo do campo Senha e abre a recuperação por e-mail. O botão principal fica no rodapé, como na tela de referência. No modo Criar conta, o formulário pede confirmação da senha.
 
 ### 2. Início sem grupo
 
@@ -170,7 +174,8 @@ Abre ao tocar no nome do grupo. Lista os grupos com o desafio e a sua posição 
 ### Membros e convite
 
 - Membros: aberto pelo subtítulo "5 membros". Lista com nome no grupo, papel e ações do administrador (remover, passar administração) em menu de contexto.
-- Convidar (sheet): QR de convite grande para a outra pessoa escanear ali mesmo, o código (`ACAD-4821`) embaixo, e os botões Compartilhar link e Copiar código. Administrador vê "Gerar novo código", que invalida o anterior. Esse QR é visualmente diferente do QR de check-in: título "Entrar em Academia da firma" e moldura neutra, enquanto o de check-in tem moldura rosa e contador de validade.
+- Convidar (sheet): QR de convite grande para a outra pessoa escanear ali mesmo, o código (`ACAD-7K4P9M`) embaixo, e os botões Compartilhar link e Copiar código. Administrador vê "Gerar novo código", que invalida o anterior. Esse QR é visualmente diferente do QR de check-in: título "Entrar em Academia da firma" e moldura neutra, enquanto o de check-in tem moldura rosa e contador de validade.
+- Entrar num grupo: câmera com moldura rosa e painel inferior para digitar o código. O app explica o acesso antes de pedir permissão e oferece Abrir Ajustes se o sistema bloquear novos pedidos. O código lido ou digitado abre a prévia do grupo para confirmar o nome e a entrada.
 - Entrar no grupo (modal): câmera para o QR de convite e campo para o código. Antes de confirmar, mostra o nome do grupo e pede "Seu nome no grupo".
 
 ### 6. Novo grupo (2 passos)

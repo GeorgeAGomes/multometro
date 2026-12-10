@@ -7,6 +7,7 @@ const lightPalette = {
   pinkDeep: '#b3135f',
   pinkSoft: '#ffe4ef',
   plum: '#2a1420',
+  scanner: '#140a10',
   onPlumMuted: '#f3e3ea',
   bg: '#faf6f7',
   surface: '#ffffff',
@@ -40,10 +41,13 @@ function semanticColors(p: Palette) {
       brand: p.plum,
       accent: p.pink,
       highlight: p.pinkSoft,
+      scanner: p.scanner,
+      scrim: `${p.plum}38`,
     },
     text: {
       primary: p.ink,
       secondary: p.muted,
+      onScanner: p.surface,
       onBrand: p.pink,
       onBrandMuted: p.onPlumMuted,
       onAccent: p.ink,
@@ -71,7 +75,25 @@ export const space = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32 } 
 
 export const radius = { sm: 12, md: 16, lg: 24, pill: 999 } as const;
 
-export const layout = { screenPadding: space.lg, maxContentWidth: 500, minTouch: 44 } as const;
+export const layout = {
+  screenPadding: space.lg,
+  maxContentWidth: 500,
+  inviteQrCardWidth: 250,
+  inviteScannerFrameSize: 250,
+  inviteScannerMinHeight: 360,
+  sheetMaxHeight: '85%',
+  minTouch: 44,
+  controlHeight: 48,
+  iconSize: 20,
+  brandIconSize: 36,
+  listIconSize: 40,
+  listRowHeight: 64,
+  selectedBorderWidth: 2,
+  emptyIconTile: 56,
+  emptyIconSize: 28,
+  avatarSize: 42,
+  compactAvatarSize: 28,
+} as const;
 
 export const type = {
   display: { fontSize: 36, lineHeight: 39, fontWeight: '800', letterSpacing: -1.2 },
@@ -79,10 +101,12 @@ export const type = {
   title2: { fontSize: 24, lineHeight: 28, fontWeight: '800', letterSpacing: -0.9 },
   title3: { fontSize: 19, lineHeight: 24, fontWeight: '800', letterSpacing: -0.3 },
   headline: { fontSize: 16, lineHeight: 22, fontWeight: '700' },
+  button: { fontSize: 16, lineHeight: 22, fontWeight: '800' },
   body: { fontSize: 16, lineHeight: 22, fontWeight: '400' },
   callout: { fontSize: 15, lineHeight: 21, fontWeight: '400' },
   label: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
   footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
+  inviteCode: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: 2 },
   count: { fontSize: 28, lineHeight: 32, fontWeight: '800', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
 } as const satisfies Record<string, TextStyle>;
 
@@ -96,7 +120,7 @@ export const elevation = {
   },
 } as const satisfies Record<string, ViewStyle>;
 
-export const motion = { duration: 200 } as const;
+export const motion = { duration: 200, sheetBackdropDuration: 160, pressedOpacity: 0.75, disabledOpacity: 0.5 } as const;
 
 export function makeTheme(scheme: ColorScheme = 'light') {
   return { scheme, palette: palettes[scheme], colors: colors[scheme], space, radius, layout, type, elevation, motion };
