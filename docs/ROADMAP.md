@@ -8,7 +8,24 @@ Ordem de construção do app, em tarefas pequenas. Cada tarefa cabe em um PR e t
 - Uma tarefa por PR. No mesmo PR, marque a tarefa como `[x]`.
 - Uma tarefa só está pronta quando: `pnpm typecheck` passa, o critério de pronto foi conferido no iOS e no Android, e a tela trata carregando, vazio e erro.
 - Se uma tarefa esbarrar numa pergunta em aberto da proposta, use o padrão sugerido e diga isso no PR.
-- Os números entre parênteses, como (canvas 8), indicam a tela correspondente no [canvas](https://claude.ai/artifact/SBLT4MBnM6x8sJuRyLrL4z).
+- Os números entre parênteses, como (tela 08), indicam a tela de referência em [`docs/screens/`](screens/index.html): abra `index.html` no navegador ou veja o PNG da tela, como `08-visao-geral-academia.png`.
+
+## Ponto de partida: o que já existe
+
+Hoje há um protótipo em `mobile/` (Expo + TypeScript, tudo em `App.tsx`) feito para testar a stack. A decisão é **não refatorar**: o app novo é construído do zero seguindo os docs, aproveitando só o que já funciona e está de acordo com eles.
+
+| Existe hoje | Onde | Destino | Tarefa |
+| --- | --- | --- | --- |
+| Projeto Expo, `package.json`, `pnpm`, `tsconfig`, scripts `start` e `typecheck` | `mobile/` | **Aproveita.** Só adiciona Expo Router e dependências. | 0.1 |
+| Configuração do Firebase por `.env` (`EXPO_PUBLIC_*`) e `firebase.ts` com sessão persistida | `mobile/firebase.ts`, `.env.example` | **Aproveita**, movendo para `src/lib/firebase.ts` e ligando o emulador. | 0.4 |
+| Login e cadastro por e-mail (chamadas do Firebase Auth, validação de senha, mensagens de erro em português, mostrar/ocultar senha) | `App.tsx`, componentes `Account` e `PasswordField` | **Aproveita a lógica e os textos.** A tela é refeita com os componentes e o visual novos. | 1.2 |
+| Cores verde e limão | `App.tsx`, objeto `colors` | **Descarta.** Vale `src/theme/tokens.ts` (rosa). | 0.2 |
+| "Meus grupos" lendo a coleção `rooms` | `App.tsx`, componente `Groups` | **Refaz.** Vira o início sem grupo, o grupo atual e a troca de grupo, lendo `groups`. | 2.5, 2.6 |
+| Criar grupo só com nome (`rooms`, `rules`, `dueDate`) | `App.tsx`, componente `CreateGroup` | **Refaz.** Vira o Novo grupo em 2 passos com preset. | 2.3, 2.4 |
+| Regras do Firestore para `rooms` (entrar sabendo o ID do grupo) | `firestore.rules` | **Substitui** por regras de `users`, `groups` e `entries`. Entrar passa a ser por código, via Cloud Function. | 1.3, 2.2, 3.2 |
+| Dados de teste em `rooms` no Firebase | Firestore | **Não migra.** Pode apagar quando o app novo estiver no ar. | — |
+| App iOS antigo (Swift) | `Multometro/` | **Só referência.** Não é alterado. | — |
+
 
 ## Marcos
 
@@ -22,22 +39,22 @@ Ordem de construção do app, em tarefas pequenas. Cada tarefa cabe em um PR e t
 
 ## Fase 0. Base do projeto
 
-- [ ] **0.1 Expo Router e estrutura de pastas.** Criar `mobile/app/` com `(auth)` e `(app)` e a estrutura de `src/` do design system. O `App.tsx` antigo sai.
+- [ ] **0.1 Expo Router e estrutura de pastas.** No mesmo projeto Expo, criar `mobile/app/` com `(auth)` e `(app)` e a estrutura de `src/` do design system. O `App.tsx` antigo sai depois de copiar a lógica de login para um arquivo de referência (`src/features/auth/legacy-auth.ts`), que a tarefa 1.2 usa e apaga.
   Pronto quando: o app abre numa tela vazia de boas-vindas pelo Expo Router.
 - [ ] **0.2 Tema.** `ThemeProvider` e `useTheme()` lendo `src/theme/tokens.ts`. Fonte do sistema e tipografia do design system.
   Pronto quando: uma tela de teste usa só `theme` e nenhum hex.
 - [ ] **0.3 Componentes base.** Button (primary, secondary, danger, link), TextField, PasswordField, Card, SegmentedControl, StatusChip, Avatar, EmptyState, InlineError, Skeleton, IconButton.
-  Pronto quando: uma tela interna `/_catalogo` (só em desenvolvimento) mostra todos os componentes e estados, inclusive com fonte no tamanho máximo.
-- [ ] **0.4 Firebase e emulador.** `src/lib/firebase.ts`, Emulator Suite configurado (Auth, Firestore, Functions) e script `pnpm emulators`. Pasta `functions/` com TypeScript.
+  Pronto quando: uma tela interna `/_catalogo` (só em desenvolvimento) mostra todos os componentes e estados, inclusive com fonte no tamanho máximo, e bate com `screens/00-design-system.png`.
+- [ ] **0.4 Firebase e emulador.** Mover `firebase.ts` para `src/lib/firebase.ts` (mesmas variáveis do `.env`), Emulator Suite configurado (Auth, Firestore, Functions) e script `pnpm emulators`. Pasta `functions/` com TypeScript.
   Pronto quando: o app em desenvolvimento conversa com o emulador e uma função de teste responde.
 - [ ] **0.5 CI.** GitHub Actions rodando typecheck e testes das regras do Firestore a cada PR.
   Pronto quando: um PR mostra o check verde.
 
 ## Fase 1. Conta
 
-- [ ] **1.1 Boas-vindas** (canvas 1). HeroCard, três exemplos e os dois botões.
+- [ ] **1.1 Boas-vindas** (tela 01). HeroCard, três exemplos e os dois botões.
   Pronto quando: os botões levam a Entrar com o modo certo selecionado.
-- [ ] **1.2 Entrar e criar conta** (canvas 2). E-mail e senha, validação, mensagens de erro, "Esqueci minha senha".
+- [ ] **1.2 Entrar e criar conta** (tela 02). Reaproveita as chamadas do Firebase Auth, a validação e as mensagens do protótipo, com a tela nova. Acrescenta "Esqueci minha senha". Apaga `legacy-auth.ts`.
   Pronto quando: dá para criar conta, sair, entrar de novo e recuperar a senha por e-mail.
 - [ ] **1.3 Documento do usuário.** Criar `users/{uid}` no primeiro login, com regras.
   Pronto quando: o teste de regras garante que cada um só lê e escreve o próprio documento.
@@ -46,24 +63,24 @@ Ordem de construção do app, em tarefas pequenas. Cada tarefa cabe em um PR e t
 
 - [ ] **2.1 Presets em código.** `src/features/groups/presets.ts` com os 9 presets da proposta (ícone, textos e valores de `challenge`). Testes unitários.
   Pronto quando: cada preset gera um `challenge` válido para o tipo TypeScript.
-- [ ] **2.2 Modelo e regras de `groups`.** Tipos, conversores e regras do Firestore para criar e ler grupos (só membros leem).
+- [ ] **2.2 Modelo e regras de `groups`.** Tipos, conversores e regras do Firestore para criar e ler grupos (só membros leem). Remove as regras antigas de `rooms`.
   Pronto quando: os testes de regras cobrem membro, não membro e administrador.
-- [ ] **2.3 Novo grupo, passo 1** (canvas 4). Lista de PresetCards em seções, com rolagem.
+- [ ] **2.3 Novo grupo, passo 1** (tela 04). Lista de PresetCards em seções, com rolagem.
   Pronto quando: escolher um preset avança com ele selecionado.
-- [ ] **2.4 Novo grupo, passo 2** (canvas 5). Nome do grupo, seu nome, combinado, Semana | Mês e resumo em uma frase. "Ajustar" pode ficar desabilitado por enquanto.
+- [ ] **2.4 Novo grupo, passo 2** (tela 05). Nome do grupo, seu nome, combinado, Semana | Mês e resumo em uma frase. "Ajustar" pode ficar desabilitado por enquanto.
   Pronto quando: "Criar grupo" grava o grupo com o `challenge` do preset e abre o Convidar.
-- [ ] **2.5 Início sem grupo** (canvas 3).
+- [ ] **2.5 Início sem grupo** (tela 03).
   Pronto quando: uma conta nova cai nessa tela e consegue criar um grupo.
-- [ ] **2.6 Grupo atual e troca de grupo** (canvas 11). Guardar `lastGroupId`, abrir direto no grupo atual, GroupSwitcher no cabeçalho e sheet com a lista.
+- [ ] **2.6 Grupo atual e troca de grupo** (tela 11). Guardar `lastGroupId`, abrir direto no grupo atual, GroupSwitcher no cabeçalho e sheet com a lista.
   Pronto quando: com dois grupos, trocar na sheet muda o início e o app reabre no último escolhido.
 
 ## Fase 3. Convites
 
 - [ ] **3.1 Código de convite.** Cloud Function cria `inviteCodes/{code}` ao criar o grupo e gera um novo sob demanda, invalidando o anterior.
   Pronto quando: o código antigo deixa de funcionar depois de "Gerar novo código".
-- [ ] **3.2 Entrar por código.** Cloud Function `joinGroup(code, userName)` adiciona o membro. Modal Entrar num grupo com o campo de código (canvas 7).
+- [ ] **3.2 Entrar por código.** Cloud Function `joinGroup(code, userName)` adiciona o membro. Modal Entrar num grupo com o campo de código (tela 07).
   Pronto quando: uma segunda conta entra pelo código e as duas veem o mesmo grupo.
-- [ ] **3.3 Convidar** (canvas 6). Sheet com QR do convite, código, Compartilhar link e Copiar.
+- [ ] **3.3 Convidar** (tela 06). Sheet com QR do convite, código, Compartilhar link e Copiar.
   Pronto quando: o link compartilhado abre o app em Entrar no grupo com o código preenchido (deep link `challengeclub://convite/CODIGO`).
 - [ ] **3.4 Entrar pelo QR de convite.** Câmera em Entrar num grupo, com pedido de permissão explicado e caminho para quem negar.
   Pronto quando: escanear o QR da sheet Convidar em outro aparelho entra no grupo.
@@ -74,13 +91,13 @@ Ordem de construção do app, em tarefas pequenas. Cada tarefa cabe em um PR e t
   Pronto quando: os testes de regras recusam registro fora do período, acima do limite e no nome de outro quando não permitido.
 - [ ] **4.2 Cálculo do período e do ranking.** Funções puras em `src/lib` para o período atual (semana ou mês no fuso do grupo) e a classificação a partir dos registros, com empates.
   Pronto quando: os testes unitários cobrem mais, menos, empate e virada de mês.
-- [ ] **4.3 Visão geral: topo** (canvas 8). GroupSwitcher, SegmentedControl, TodayCard com RecordButton, StatCards, StakesBanner e quem lidera.
+- [ ] **4.3 Visão geral: topo** (telas 08 e 12). GroupSwitcher, SegmentedControl, TodayCard com RecordButton, StatCards, StakesBanner e quem lidera.
   Pronto quando: os números batem com os registros do emulador.
-- [ ] **4.4 Registrar** (canvas 13). Sheet com data (hoje ou ontem), nota e "De quem é?" quando o grupo permite.
+- [ ] **4.4 Registrar** (tela 13). Sheet com data (hoje ou ontem), nota e "De quem é?" quando o grupo permite.
   Pronto quando: no preset Academia o check-in é direto; no Atrasos, Ana marca o atraso de Bruno e aparece "marcado por Ana".
-- [ ] **4.5 Linha do tempo** (canvas 8, parte de baixo). TimelineItem agrupado por dia, paginação de 30.
+- [ ] **4.5 Linha do tempo** (tela 08, parte de baixo). TimelineItem agrupado por dia, paginação de 30.
   Pronto quando: um registro novo aparece no topo em tempo real nos dois aparelhos.
-- [ ] **4.6 Ranking: Agora** (canvas 9).
+- [ ] **4.6 Ranking: Agora** (tela 09).
   Pronto quando: a ordem e os destaques de quem lidera e de quem paga estão certos para os dois presets.
 - [ ] **4.7 Excluir e contestar.** Menu de contexto no item da linha do tempo, conforme as permissões.
   Pronto quando: o registro excluído sai da contagem e aparece como "removido"; o contestado aparece marcado.
@@ -91,7 +108,7 @@ Ordem de construção do app, em tarefas pequenas. Cada tarefa cabe em um PR e t
 
 - [ ] **5.1 Fechamento agendado.** Cloud Function agendada que fecha o período no fuso do grupo, grava `standings` e abre o próximo período. O administrador pode fechar antes.
   Pronto quando: no emulador, avançar a data fecha o período e congela a classificação.
-- [ ] **5.2 Resultado do período** (canvas 16). ResultHero, classificação final, empate e registros do período.
+- [ ] **5.2 Resultado do período** (tela 16). ResultHero, classificação final, empate e registros do período.
   Pronto quando: o resultado de um período fechado não muda mesmo se alguém tentar registrar depois.
 - [ ] **5.3 Compartilhar resultado.** Gerar uma imagem do ResultHero e abrir o compartilhamento do sistema.
   Pronto quando: a imagem chega certa num app de mensagens.
@@ -100,7 +117,7 @@ Ordem de construção do app, em tarefas pequenas. Cada tarefa cabe em um PR e t
 
 - [ ] **6.1 Fechamentos de estatística.** Cloud Function semanal e mensal que calcula quem venceu e quem pagou e atualiza `groups/{id}/stats/{ano}`, além do total de dias.
   Pronto quando: os testes da função cobrem semana, mês, empate e membro que entrou no meio.
-- [ ] **6.2 Ranking: Semanas, Meses e Ano** (canvas 10). HistoryRow com "N venceu" e "N pagou"; Ano com total de dias.
+- [ ] **6.2 Ranking: Semanas, Meses e Ano** (tela 10). HistoryRow com "N venceu" e "N pagou"; Ano com total de dias.
   Pronto quando: os números batem com os períodos fechados no emulador.
 
 ## Fase 7. Mais formas de registro
@@ -109,9 +126,9 @@ Ordem de construção do app, em tarefas pequenas. Cada tarefa cabe em um PR e t
   Pronto quando: uma chegada no horário e outra depois do limite dão resultados diferentes, e um dia sem ponto aparece como sem registro.
 - [ ] **7.2 Folga.** Marcar um dia como folga.
   Pronto quando: o dia de folga não conta como atraso nem como sem registro.
-- [ ] **7.3 QR de check-in: mostrar** (canvas 14). Cloud Function cria tokens de 2 minutos; sheet com QR, contador e brilho máximo.
+- [ ] **7.3 QR de check-in: mostrar** (tela 14). Cloud Function cria tokens de 2 minutos; sheet com QR, contador e brilho máximo.
   Pronto quando: o QR se renova sozinho e o anterior vence.
-- [ ] **7.4 QR de check-in: escanear** (canvas 15). Câmera, confirmação pela Cloud Function, tela de sucesso e erros específicos.
+- [ ] **7.4 QR de check-in: escanear** (tela 15). Câmera, confirmação pela Cloud Function, tela de sucesso e erros específicos.
   Pronto quando: o check-in é de quem escaneou, com o validador; QR próprio, vencido ou de outro grupo é recusado com a mensagem certa.
 - [ ] **7.5 Ajustar regras.** Tela "Ajustar" do Novo grupo e Configurações do grupo para o administrador, com mudanças valendo no próximo período.
   Pronto quando: mudar a tolerância hoje só afeta o período seguinte.

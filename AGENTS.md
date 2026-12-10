@@ -19,6 +19,7 @@ Este arquivo é lido por Claude, Cursor, Copilot e outras IAs antes de trabalhar
 | `firestore.rules`, `storage.rules` | Regras do Firebase. Toda coleção nova precisa de regra e de teste. |
 | `functions/` | Cloud Functions (criada na etapa 1 do roadmap): convites, fechamentos, estatísticas e QR. |
 | `docs/` | Roadmap, layout e design system. |
+| `docs/screens/` | Telas de referência em PNG e HTML, numeradas como no roadmap. |
 
 ## Regras
 
@@ -29,7 +30,7 @@ Este arquivo é lido por Claude, Cursor, Copilot e outras IAs antes de trabalhar
 - Horários de registro vêm do servidor (`serverTimestamp`), nunca do relógio do aparelho.
 - Não há compatibilidade a manter com o app iOS antigo nem com o protótipo em `mobile/App.tsx`. Pode refazer, desde que siga a proposta e o design system.
 - Por enquanto só existe o tema claro, mas o escuro vem depois: use `useTheme()` e os tokens semânticos, nunca a paleta direto.
-- A referência visual de cada tela está no [canvas de telas](https://claude.ai/artifact/SBLT4MBnM6x8sJuRyLrL4z) (peça acesso ao dono do repositório se o link não abrir). Siga o canvas e o design system; se divergirem, os documentos valem.
+- A referência visual de cada tela está em `docs/screens/`: um PNG por tela para olhar (ex.: `docs/screens/08-visao-geral-academia.png`) e um HTML com os valores exatos de cor, tamanho e espaçamento. `docs/screens/index.html` mostra todas. Se a tela e os documentos divergirem, os documentos valem.
 - Não commitar `.env`, `GoogleService-Info.plist` ou outras credenciais.
 
 ## Como validar

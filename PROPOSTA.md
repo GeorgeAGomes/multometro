@@ -11,7 +11,7 @@ Três regras deixam o app simples:
 3. **É para amigos.** O público são grupos de amigos ou turmas com um objetivo em comum, não empresas controlando ponto de equipe.
 
 > Documentos relacionados:
-> [Roadmap](docs/ROADMAP.md) · [Proposta de layout](docs/LAYOUT.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Telas desenhadas](https://claude.ai/artifact/SBLT4MBnM6x8sJuRyLrL4z) · [Guia para IAs e colaboradores](AGENTS.md)
+> [Roadmap](docs/ROADMAP.md) · [Proposta de layout](docs/LAYOUT.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Telas desenhadas](docs/screens/) · [Guia para IAs e colaboradores](AGENTS.md)
 
 ## O app em uma página
 

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início de um grupo de atrasos</title>
+<style>
+
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;color:#22161c}
+.ph{width:390px;height:844px;background:#faf6f7;display:flex;flex-direction:column;position:relative;overflow:hidden;box-sizing:border-box}
+.pad{padding:0 20px;display:flex;flex-direction:column;gap:16px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:58px 16px 6px;min-height:44px}
+.t1{font-size:34px;line-height:38px;font-weight:800;letter-spacing:-1.2px;margin:0}
+.t3{font-size:19px;line-height:24px;font-weight:800;letter-spacing:-.3px;margin:0}
+.mut{color:#665a60}.sm{font-size:13px;line-height:18px}.cl{font-size:15px;line-height:21px}
+.card{background:#fff;border:1px solid #e8dfe3;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;background:#ff5fa2;color:#22161c;font-weight:800;font-size:16px;line-height:1.2;font-family:inherit;border:0;text-decoration:none;width:100%;box-sizing:border-box;padding:0 16px}
+.b2{background:#fff;border:1px solid #e8dfe3;color:#b3135f}
+.lnk{background:none;border:0;color:#b3135f;font-weight:700;font-size:15px;line-height:1.2;font-family:inherit;min-height:44px;padding:0 4px}
+.ib{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:#b3135f;padding:0}
+.ib svg,.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lbl{font-size:14px;line-height:20px;font-weight:700;display:block;margin-bottom:6px}
+.in{width:100%;box-sizing:border-box;min-height:48px;border:1px solid #e8dfe3;background:#fdfbfc;border-radius:12px;padding:0 13px;font-size:16px;font-family:inherit;color:#22161c}
+.row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e8dfe3;border-radius:16px;padding:12px;min-height:64px;box-sizing:border-box}
+.av{width:40px;height:40px;border-radius:50%;background:#ffe4ef;color:#b3135f;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:13px;line-height:18px;font-weight:700;white-space:nowrap}
+.ok{background:#e2f3e8;color:#1f6b45}.bad{background:#fbe4e1;color:#a3281f}.neu{background:#f2ecee;color:#665a60}.warn{background:#fdf0d8;color:#7a4a00}.pk{background:#ffe4ef;color:#b3135f}
+.foot{margin-top:auto;padding:12px 20px 34px;background:#faf6f7;display:flex;flex-direction:column;gap:8px;box-shadow:0 -8px 24px rgba(34,22,28,.06)}
+.tabs{margin-top:auto;display:flex;justify-content:space-around;padding:8px 0 30px;border-top:1px solid #e8dfe3;background:#fff}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#665a60;text-decoration:none;min-width:64px}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.on{color:#b3135f!important}
+.sec{font-size:14px;font-weight:700;color:#665a60;margin:6px 0 0}
+
+body{background:#e9e3e6}
+</style>
+</head>
+<body>
+
+<div class="ph">
+<div class="nav" style="padding-left:12px">
+<a href="#" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#22161c;min-height:44px;padding:0 8px;border-radius:14px">
+<span class="av" style="border-radius:12px;background:#ff5fa2;color:#2a1420">T</span>
+<span style="display:flex;flex-direction:column"><span style="font-size:20px;line-height:24px;font-weight:800;letter-spacing:-.5px">Turma do trabalho</span><span class="sm mut">4 membros · Atrasos no trabalho</span></span>
+<span style="color:#b3135f;transform:rotate(90deg);display:grid"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none"><path d="M9 6l6 6-6 6"/></svg></span></a>
+<span style="display:flex"><a class="ib" href="#" aria-label="Convidar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/></svg></a><button class="ib" aria-label="Perfil"><span class="av" style="width:34px;height:34px;font-size:14px">A</span></button></span></div>
+<div style="padding:4px 20px 0"><div style="display:flex;gap:4px;padding:4px;background:#f2ecee;border-radius:14px"><a href="#" style="flex:1;min-height:40px;display:grid;place-items:center;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;background:#2a1420;color:#ff5fa2">Visão geral</a><a href="#" style="flex:1;min-height:40px;display:grid;place-items:center;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;color:#665a60">Ranking</a></div></div>
+<div class="pad" style="padding-top:16px;gap:12px">
+<div class="card" style="gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sm mut" style="font-weight:600">Hoje · entrada 9h00</span><span class="chip ok">Ninguém atrasou</span></div>
+<a class="btn" href="#" style="min-height:56px;font-size:17px"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Registrar um atraso</a>
+<span class="sm mut">Qualquer um pode marcar o atraso de outra pessoa.</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div class="card" style="gap:2px"><span class="sm mut">Seus atrasos</span><span style="font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.8px">2</span><span class="sm mut">2º lugar</span></div>
+<div class="card" style="gap:2px"><span class="sm mut">Fecha em</span><span style="font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.8px">21 dias</span><span class="sm mut">dezembro</span></div></div>
+<div style="background:#2a1420;color:#ff5fa2;border-radius:16px;padding:12px 14px;font-weight:800;display:flex;gap:8px;align-items:center"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4a3 3 0 003 4M16 6h4a3 3 0 01-3 4M12 13v4M8 21h8M10 17h4v4h-4z"/></svg>Quem atrasar mais paga uma Coca</div>
+<div class="card" style="gap:8px"><span class="sm mut" style="font-weight:600">Pagando a Coca por enquanto</span>
+<div style="display:flex;align-items:center;gap:10px"><span class="av" style="background:#fbe4e1;color:#a3281f">B</span><span style="flex:1;font-weight:700">Bruno</span><span style="font-weight:800;font-size:20px">4</span></div></div>
+</div></div>
+
+</body>
+</html>

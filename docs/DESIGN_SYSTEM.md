@@ -2,7 +2,7 @@
 
 Fonte de verdade visual do app React Native. Quem for criar ou alterar uma tela, pessoa ou IA, segue este documento. Os valores em código ficam em [`mobile/src/theme/tokens.ts`](../mobile/src/theme/tokens.ts); se este documento e o arquivo divergirem, o arquivo vale e o documento deve ser corrigido.
 
-A identidade usa o rosa como cor principal, um tom de ameixa escuro como superfície da marca, fundo claro levemente rosado e cantos bem arredondados. As [telas desenhadas no canvas](https://claude.ai/artifact/SBLT4MBnM6x8sJuRyLrL4z) mostram cada componente em uso.
+A identidade usa o rosa como cor principal, um tom de ameixa escuro como superfície da marca, fundo claro levemente rosado e cantos bem arredondados. As telas em [`docs/screens/`](screens/index.html) mostram cada componente em uso, e `screens/00-design-system.png` resume cores, tipografia e componentes.
 
 ## Personalidade
 
@@ -12,7 +12,7 @@ A identidade usa o rosa como cor principal, um tom de ameixa escuro como superf�
 
 ## Cores
 
-Rosa é a cor principal, o mesmo tom do Speed Lens (`#ff5fa2`). Por enquanto só o tema claro está definido. As [telas desenhadas](https://claude.ai/artifact/SBLT4MBnM6x8sJuRyLrL4z) usam exatamente estes valores.
+Rosa é a cor principal, o mesmo tom do Speed Lens (`#ff5fa2`). Por enquanto só o tema claro está definido. As [telas desenhadas](screens/) usam exatamente estes valores.
 
 ### Paleta base
 

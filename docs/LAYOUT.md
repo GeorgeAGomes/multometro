@@ -2,9 +2,9 @@
 
 Mapa de telas, navegação e conteúdo de cada tela do Challenge Club. Os componentes e estilos citados estão no [design system](DESIGN_SYSTEM.md). As regras de negócio estão na [proposta](../PROPOSTA.md).
 
-**Telas desenhadas:** [canvas Challenge Club: telas do app](https://claude.ai/artifact/SBLT4MBnM6x8sJuRyLrL4z), com 16 telas em iPhone de 390×844 no tema claro e um quadro do design system. Os esboços em texto abaixo descrevem as mesmas telas e os estados que o canvas não mostra. Quando o canvas e este texto divergirem, vale este texto.
+**Telas desenhadas:** cada tela está em [`docs/screens/`](screens/index.html) como HTML que abre sozinho no navegador e como PNG (por exemplo `screens/08-visao-geral-academia.png`); `screens/index.html` mostra todas lado a lado. É a referência visual para qualquer pessoa ou IA. A fonte editável é o [canvas Challenge Club: telas do app](https://claude.ai/artifact/SBLT4MBnM6x8sJuRyLrL4z) (privado), com 16 telas em iPhone de 390×844 no tema claro e um quadro do design system. Os esboços em texto abaixo descrevem as mesmas telas e os estados que o canvas não mostra. Quando o canvas e este texto divergirem, vale este texto.
 
-| Canvas | Tela |
+| Tela (`docs/screens/`) | Conteúdo |
 | --- | --- |
 | 1–2 | Boas-vindas, Entrar |
 | 3 | Início sem grupo |
