@@ -41,7 +41,7 @@ platform :ios do
       ipa: "~/Desktop/mulltometroBuild.ipa",
       username: "georgegomees@gmail.com",
       team_id: "118596484",
-      app_identifier: "com.crowcode.Multometro",
+      app_identifier: "com.antonholab.challengeclub",
       changelog: "Change textfield color text to white and missing rounded corner in buttons",
       beta_app_description: "Change textfield color text to white and missing rounded corner in buttons"
     )
@@ -65,26 +65,30 @@ platform :ios do
     sigh(
       force: true,
       username: "georgegomees@gmail.com",
-      app_identifier: "com.crowcode.Multometro",
+      app_identifier: "com.antonholab.challengeclub",
       team_id: "J8JPD2534R"
     )
   end
 
-   error do |lane, exception|
+  error do |lane, exception|
+    next if ENV["SLACK_URL"].to_s.empty?
+
     slack(
       message: exception.to_s, 
       success: false, 
-      slack_url: "https://hooks.slack.com/services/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",
+      slack_url: ENV["SLACK_URL"],
       payload: { "Output" => exception.error_info.to_s } 
     ) 
   end
 
   lane :slackMessage do |values|
+    next if ENV["SLACK_URL"].to_s.empty?
+
     commit = last_git_commit
     slack(
       message: commit[:message],
       success: values[:success],
-      slack_url: "https://hooks.slack.com/services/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"
+      slack_url: ENV["SLACK_URL"]
     )
   end
 end
